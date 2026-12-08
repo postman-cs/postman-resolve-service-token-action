@@ -122,13 +122,13 @@ describe('route manifest contract', () => {
     // same file. Nearest-preceding-binding resolution keeps them distinct; a
     // regression collapses the mint route onto /me.
     const mint = extraction.routes.find((route) => route.id === 'postman-api POST /service-account-tokens');
-    expect(mint?.sources).toEqual(['index.ts:283']);
+    expect(mint?.sources).toEqual(['index.ts:277']);
 
     // /me is reached from the identity resolver and from the PMAK diagnostic
     // probe (the last nested inside raceAbort(...)).
     const me = extraction.routes.find((route) => route.id === 'postman-api GET /me');
     expect(me?.sources).toEqual([
-      'index.ts:390',
+      'index.ts:384',
       'pmak-diagnostics.ts:66'
     ]);
 
@@ -136,12 +136,12 @@ describe('route manifest contract', () => {
       extraction.routes.find(
         (route) => route.id === 'github-api GET /repos/{param}/{param}/actions/secrets/public-key'
       )?.sources
-    ).toEqual(['index.ts:532']);
+    ).toEqual(['index.ts:526']);
     expect(
       extraction.routes.find(
         (route) => route.id === 'github-api PUT /repos/{param}/{param}/actions/secrets/{param}'
       )?.sources
-    ).toEqual(['index.ts:572']);
+    ).toEqual(['index.ts:566']);
   });
 });
 

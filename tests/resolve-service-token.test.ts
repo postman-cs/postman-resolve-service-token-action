@@ -479,4 +479,21 @@ describe('runResolveServiceToken', () => {
       'https://api.eu.postman.com/me'
     ]);
   });
+
+  test('resolves Postman API hosts via automation-core and rejects unsupported stack/region inputs', async () => {
+    const { resolvePostmanApiHost } = await import('../src/index.js');
+    expect(resolvePostmanApiHost('prod', 'us')).toBe('https://api.getpostman.com');
+    expect(resolvePostmanApiHost('prod', 'eu')).toBe('https://api.eu.postman.com');
+    expect(resolvePostmanApiHost('prod', '  EU  ')).toBe('https://api.eu.postman.com');
+    expect(resolvePostmanApiHost('beta', 'us')).toBe('https://api.getpostman-beta.com');
+    expect(() => resolvePostmanApiHost('beta', 'eu')).toThrow(
+      'postman-region=eu is only supported with postman-stack=prod'
+    );
+    expect(() => resolvePostmanApiHost('prod', 'ap')).toThrow(
+      'Unsupported postman-region "ap". Supported values: us, eu'
+    );
+    expect(() => resolvePostmanApiHost('stage', 'us')).toThrow(
+      'Unsupported postman-stack "stage". Supported values: prod, beta'
+    );
+  });
 });
