@@ -2,14 +2,19 @@ import {
   createLogger,
   createTelemetryContext,
   httpFields,
+  parsePostmanRegion,
+  parsePostmanStack,
+  resolvePostmanEndpoints,
   type LogSink,
-  type Logger
+  type Logger,
+  type PostmanRegion,
+  type PostmanStack
 } from '@postman-cs/automation-core';
 import sodium from 'libsodium-wrappers';
 import { resolveActionVersion } from './action-version.js';
 import { formatRejectedMint, inspectPmakIdentity, maskPmakDiagnostic } from './pmak-diagnostics.js';
 
-export type PostmanStack = 'prod' | 'beta';
+export type { PostmanRegion, PostmanStack };
 
 export interface ResolveInputs {
   postmanApiKey?: string;
@@ -85,18 +90,7 @@ function parseBooleanInput(name: string, value: string | undefined, defaultValue
 }
 
 export function resolvePostmanApiHost(stackInput: string | undefined, regionInput: string | undefined): string {
-  const stack = normalizeOptional(stackInput) ?? 'prod';
-  const region = normalizeOptional(regionInput) ?? 'us';
-  if (region !== 'us' && region !== 'eu') {
-    throw new Error(`postman-region must be one of: us, eu; got: ${region}`);
-  }
-  if (stack === 'prod' && region === 'eu') return 'https://api.eu.postman.com';
-  if (stack === 'prod') return 'https://api.getpostman.com';
-  if (stack === 'beta' && region === 'eu') {
-    throw new Error('postman-region=eu is only supported with postman-stack=prod');
-  }
-  if (stack === 'beta') return 'https://api.getpostman-beta.com';
-  throw new Error(`postman-stack must be one of: prod, beta; got: ${stack}`);
+  return resolvePostmanEndpoints(parsePostmanStack(stackInput), parsePostmanRegion(regionInput)).apiBaseUrl;
 }
 
 export function readInputsFromAction(
